@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
-import { DASHBOARD_HOME } from "@/constants/routes";
+import { DASHBOARD_HOME, LOGIN_ROUTE } from "@/constants/routes";
 import {
   forgotPasswordSchema,
   loginSchema,
@@ -87,6 +87,28 @@ export async function signup(
     status: "success",
     message: "Check your email to confirm your account before signing in.",
   };
+}
+
+export async function loginWithGoogle(formData: FormData): Promise<void> {
+  const next = formData.get("next");
+  const redirectTo = new URL("/auth/callback", env.NEXT_PUBLIC_APP_URL);
+  if (isSafeNextPath(next)) {
+    redirectTo.searchParams.set("next", next);
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: redirectTo.toString(),
+    },
+  });
+
+  if (error || !data.url) {
+    redirect(`${LOGIN_ROUTE}?error=auth_callback_failed`);
+  }
+
+  redirect(data.url);
 }
 
 export async function forgotPassword(

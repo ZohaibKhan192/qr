@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { signup, type AuthActionState } from "@/app/(auth)/actions";
+import { GoogleAuthButton } from "@/components/auth/google-auth-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -95,14 +96,27 @@ export function SignupForm() {
           <Button type="submit" className="w-full" disabled={pending}>
             {pending ? "Creating account…" : "Sign up"}
           </Button>
-          <p className="text-center text-sm text-muted-foreground">
-            Already have an account?{" "}
-            <Link href="/login" className="font-medium text-foreground hover:underline">
-              Log in
-            </Link>
-          </p>
         </CardFooter>
       </form>
+      <CardContent className="space-y-4">
+        <div className="relative">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t" />
+          </div>
+          <div className="relative flex justify-center text-xs uppercase">
+            <span className="bg-card px-2 text-muted-foreground">Or continue with</span>
+          </div>
+        </div>
+        <GoogleAuthButton />
+      </CardContent>
+      <CardFooter>
+        <p className="w-full text-center text-sm text-muted-foreground">
+          Already have an account?{" "}
+          <Link href="/login" className="font-medium text-foreground hover:underline">
+            Log in
+          </Link>
+        </p>
+      </CardFooter>
     </Card>
   );
 }
