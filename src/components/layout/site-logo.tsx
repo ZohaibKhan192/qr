@@ -1,24 +1,33 @@
 import Link from "next/link";
 import { cn } from "cn";
+import { SITE } from "@/config/site";
+
+/** Three finder-pattern "eyes" plus one lime module - a QR code reduced to its signature. */
+export function LogoMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden="true" className={cn("size-8 shrink-0", className)}>
+      <rect width="32" height="32" rx="9" className="fill-brand-accent" />
+      <g className="fill-none stroke-white" strokeWidth="2.2">
+        <rect x="6.5" y="6.5" width="7" height="7" rx="2" />
+        <rect x="18.5" y="6.5" width="7" height="7" rx="2" />
+        <rect x="6.5" y="18.5" width="7" height="7" rx="2" />
+      </g>
+      <rect x="19" y="19" width="6" height="6" rx="1.8" className="fill-brand-highlight" />
+    </svg>
+  );
+}
 
 export function SiteLogo({ className, href = "/" }: { className?: string; href?: string }) {
   return (
     <Link
       href={href}
       className={cn(
-        "inline-flex items-center gap-2.5 font-heading text-base font-extrabold tracking-tight",
+        "inline-flex items-center gap-2.5 font-heading text-lg font-extrabold tracking-tight",
         className,
       )}
     >
-      <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-brand-accent shadow-[0_3px_0_var(--shadow-brand)]">
-        <span className="grid size-3.5 grid-cols-2 gap-0.5 rounded-[3px] bg-card p-[3px]" aria-hidden="true">
-          <i className="rounded-[1px] bg-brand-accent" />
-          <i className="rounded-[1px] bg-brand-accent" />
-          <i className="rounded-[1px] bg-brand-accent" />
-          <i className="rounded-[1px] bg-brand-accent" />
-        </span>
-      </span>
-      QRForge
+      <LogoMark />
+      {SITE.name}
     </Link>
   );
 }

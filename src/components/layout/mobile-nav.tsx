@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu } from "lucide-react";
+import { Menu, QrCode } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -11,13 +11,11 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { PRIMARY_NAV } from "@/config/site";
 import { SiteLogo } from "./site-logo";
+import { NavLink } from "./nav-link";
 
-interface MobileNavProps {
-  isAuthenticated: boolean;
-}
-
-export function MobileNav({ isAuthenticated }: MobileNavProps) {
+export function MobileNav() {
   const [open, setOpen] = useState(false);
 
   return (
@@ -36,60 +34,25 @@ export function MobileNav({ isAuthenticated }: MobileNavProps) {
           </SheetTitle>
         </SheetHeader>
         <nav className="flex flex-col gap-1 px-4" aria-label="Mobile">
-          <Link
-            href="/"
-            className="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted"
-            onClick={() => setOpen(false)}
-          >
-            Home
-          </Link>
-          <Link
-            href="/create"
-            className="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted"
-            onClick={() => setOpen(false)}
-          >
-            Create a QR Code
-          </Link>
-          <Link
-            href="/qr"
-            className="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted"
-            onClick={() => setOpen(false)}
-          >
-            Guides
-          </Link>
-          <Link
-            href="/faq"
-            className="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted"
-            onClick={() => setOpen(false)}
-          >
-            FAQ
-          </Link>
-          {isAuthenticated ? (
-            <Link
-              href="/dashboard"
-              className="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted"
+          {PRIMARY_NAV.map((item) => (
+            <NavLink
+              key={item.href}
+              href={item.href}
+              className="rounded-xl px-3 py-2.5 text-base"
               onClick={() => setOpen(false)}
             >
-              Dashboard
-            </Link>
-          ) : (
-            <>
-              <Link
-                href="/login"
-                className="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted"
-                onClick={() => setOpen(false)}
-              >
-                Log in
-              </Link>
-              <Link
-                href="/signup"
-                className="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted"
-                onClick={() => setOpen(false)}
-              >
-                Sign up
-              </Link>
-            </>
-          )}
+              {item.label}
+            </NavLink>
+          ))}
+          <Button
+            variant="brand"
+            size="lg"
+            className="mt-4"
+            render={<Link href="/create" onClick={() => setOpen(false)} />}
+          >
+            <QrCode aria-hidden="true" />
+            Create QR code
+          </Button>
         </nav>
       </SheetContent>
     </Sheet>

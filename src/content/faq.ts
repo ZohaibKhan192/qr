@@ -1,8 +1,9 @@
+import { SITE } from "@/config/site";
+
 export const FAQ_CATEGORIES = [
   "Getting Started",
-  "Static vs. Dynamic",
   "QR Code Types",
-  "Technical",
+  "Design & Printing",
   "Privacy & Security",
 ] as const;
 
@@ -20,95 +21,88 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     category: "Getting Started",
     highlight: true,
-    question: "Is static QR generation really free?",
+    question: `Is ${SITE.name} really free?`,
     answer:
-      "Yes. Static QR codes, including ones with your own logo, are free and unlimited, with no watermark and no account required.",
+      "Yes - every feature, including logos, colors, and high-resolution downloads. There are no paid plans and no watermark. The site is supported by the ads shown on its pages.",
   },
   {
     category: "Getting Started",
-    question: "Do I need an account to download a QR code?",
+    highlight: true,
+    question: "Will my QR code ever stop working?",
     answer:
-      "No. You can create and download static QR codes anonymously. An account is only needed for dynamic QR codes and saving codes to a dashboard.",
+      "No. Your content is encoded directly into the pattern - the code doesn't route through our servers, so there is nothing that can expire or be switched off. As long as the destination (your website, for example) is online, the code works.",
+  },
+  {
+    category: "Getting Started",
+    question: "Do I need an account?",
+    answer: "No. There are no accounts at all - open the generator, make your code, and download it.",
   },
   {
     category: "Getting Started",
     question: "Is there a limit on how many QR codes I can create?",
-    answer:
-      "Static QR codes are unlimited. Dynamic QR codes are limited to 10 active codes on the free plan - disabling or deleting one frees up a slot.",
+    answer: "No. Make as many as you like, for personal or commercial use.",
   },
   {
-    category: "Static vs. Dynamic",
-    highlight: true,
-    question: "What's the difference between static and dynamic QR codes?",
+    category: "Getting Started",
+    question: "Can I change where a QR code points after printing it?",
     answer:
-      "A static QR code's content is baked in permanently - reprint it to change anything. A dynamic QR code points to a short link you control, so you can change the destination and see scan activity without reprinting.",
-  },
-  {
-    category: "Static vs. Dynamic",
-    question: "If I delete a dynamic QR code, does the old link still work?",
-    answer:
-      "No. Deleting a dynamic QR code disables its short link immediately - anyone scanning a printed copy afterward will hit a dead link. Disable it instead of deleting if you might want to reuse it later.",
-  },
-  {
-    category: "Static vs. Dynamic",
-    question: "Can I turn a static QR code into a dynamic one later?",
-    answer:
-      "Not automatically - the QR image itself is different (a static code encodes your content directly; a dynamic code encodes a short link). You'd create a new dynamic QR code and reprint it.",
+      "Not the code itself - its content is permanent, which is exactly why it never expires. If you expect the destination to change, point the code at a page you control (like your own website) and update that page instead.",
   },
   {
     category: "QR Code Types",
     question: "What QR code types are supported?",
     answer:
-      "Website URL, plain text, Wi-Fi, contact (vCard), email, phone, SMS, WhatsApp, and location. See the guide for each type for field details and troubleshooting.",
+      "Website URL, plain text, Wi-Fi, contact (vCard), email, phone, SMS, WhatsApp, and location. Each type has its own guide with field details and troubleshooting.",
   },
   {
     category: "QR Code Types",
+    question: "Which type should I use for a restaurant menu or event?",
+    answer:
+      "A Website URL code pointing at the menu or event page is usually simplest. Use a page you can update, so the printed code stays useful even if details change.",
+  },
+  {
+    category: "Design & Printing",
     highlight: true,
     question: "Will adding a logo make my QR code harder to scan?",
     answer:
-      "We size and place logos to preserve scan reliability, and the generator will warn you if a customization choice risks readability.",
+      "Logos are sized within safe limits, and error correction is raised automatically while a logo is present, so the code can still be read even with part of it covered.",
   },
   {
-    category: "QR Code Types",
-    question: "Which QR code type should I use for a restaurant menu or event?",
+    category: "Design & Printing",
+    question: "What formats and sizes can I download?",
     answer:
-      "A Website URL QR code pointing at the menu or event page is usually simplest. Use dynamic if the page might move or you want to know how many people scanned it.",
+      "PNG at 512, 1024, or 2048 pixels, or SVG. SVG is vector, so it's the best choice for print - it scales to any size without getting blurry.",
   },
   {
-    category: "Technical",
-    question: "What formats can I download a QR code in?",
-    answer: "PNG and SVG. SVG is best for print since it scales to any size without losing quality.",
-  },
-  {
-    category: "Technical",
+    category: "Design & Printing",
     question: "What size should I print my QR code?",
     answer:
-      "A minimum of about 1 inch (2.5 cm) per side for simple content like a URL, and larger for denser content like a vCard or Wi-Fi code with a long password. Always test-scan the printed size before a full print run.",
+      "At least about 2 cm (0.8 in) per side for simple content like a short URL, and larger for denser content like a vCard. A good rule: the scanning distance divided by 10. Always test-scan the printed size before a full print run.",
   },
   {
-    category: "Technical",
+    category: "Design & Printing",
     highlight: true,
     question: "Why won't my QR code scan?",
     answer:
-      "The most common causes are low contrast between the code and its background, a cropped quiet-zone margin, printing too small for the amount of data encoded, or a scratched/damaged surface. Each QR type's guide has type-specific troubleshooting.",
+      "The usual causes are low contrast, light modules on a dark background, a cropped margin (quiet zone), printing too small for the amount of data, or a damaged surface. The generator warns you about risky color choices as you design.",
+  },
+  {
+    category: "Privacy & Security",
+    question: "Do you store what's inside my QR code?",
+    answer:
+      "No. QR codes are generated entirely in your browser. What you type - including Wi-Fi passwords - is never sent to or stored on any server. Logos you upload stay on your device too.",
+  },
+  {
+    category: "Privacy & Security",
+    question: "Do you track people who scan my code?",
+    answer:
+      "No. Scans go straight from the phone to your content - we're never in the middle, so we never see them.",
   },
   {
     category: "Privacy & Security",
     question: "Is scanning a QR code safe?",
     answer:
-      "Scanning itself is safe - it just reads the encoded data. The risk is the same as clicking any link or opening any file: only trust QR codes from sources you recognize, and check the preview URL your phone shows before opening it.",
-  },
-  {
-    category: "Privacy & Security",
-    question: "Do you store what's inside my static QR code?",
-    answer:
-      "No. Static QR code generation happens entirely in your browser - the content never touches our backend or gets stored anywhere.",
-  },
-  {
-    category: "Privacy & Security",
-    question: "What scan data do dynamic QR codes track?",
-    answer:
-      "Scan counts, timestamps, and device/browser/OS breakdowns. We deliberately don't track cross-day visitor identity - the privacy fingerprint used for \"unique scans\" rotates daily.",
+      "Scanning itself is safe - it just reads the encoded data. The risk is the same as clicking any link: only trust codes from sources you recognize, and check the preview your phone shows before opening it.",
   },
 ];
 

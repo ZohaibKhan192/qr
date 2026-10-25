@@ -1,13 +1,13 @@
 /**
- * Anonymous logo QR is a client-only feature: the file never leaves the
- * browser (no upload to the backend or R2, no persistence). SVG is
+ * Logo QR is a client-only feature: the file never leaves the browser
+ * (no upload, no persistence). SVG is
  * intentionally not supported — sanitizing arbitrary SVG safely is real
  * work we haven't done, so we reject it outright rather than inject it.
  */
 const ALLOWED_LOGO_MIME_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 const MAX_LOGO_BYTES = 5 * 1024 * 1024;
 const MIN_LOGO_DIMENSION = 16;
-/** Matches the backend's ASSET_MAX_DIMENSION (assets.service.ts) — a dynamic QR's logo upload is rejected past this, so an oversized image is downscaled to fit here instead of only failing after a real upload attempt. */
+/** Larger images are downscaled to fit rather than rejected — nothing gains from more pixels at logo size. */
 const MAX_LOGO_DIMENSION = 4096;
 
 export interface LogoValidationSuccess {
@@ -15,7 +15,7 @@ export interface LogoValidationSuccess {
   objectUrl: string;
   width: number;
   height: number;
-  /** The file to actually use going forward (for upload/persistence) — the original, or a downscaled copy when the source exceeded MAX_LOGO_DIMENSION. */
+  /** The file to actually use going forward — the original, or a downscaled copy when the source exceeded MAX_LOGO_DIMENSION. */
   file: File;
 }
 
@@ -66,7 +66,7 @@ async function downscaleImage(
  * non-image file (or a corrupted one) fails here, since we never trust the
  * filename alone. An image past MAX_LOGO_DIMENSION is downscaled to fit
  * rather than rejected — the returned `file` is what the caller should
- * actually preview/upload from that point on.
+ * actually preview from that point on.
  */
 export async function validateLogoFile(file: File): Promise<LogoValidationResult> {
   if (!ALLOWED_LOGO_MIME_TYPES.has(file.type)) {

@@ -4,12 +4,13 @@ import { test, expect } from "@playwright/test";
 const VALID_LOGO = path.join(__dirname, "fixtures", "logo.png");
 const INVALID_LOGO = path.join(__dirname, "fixtures", "not-an-image.png");
 
-test.describe("Anonymous logo QR generation", () => {
-  test("upload PNG logo -> preview updates -> download, no account required", async ({ page }) => {
+test.describe("Logo QR generation", () => {
+  test("upload PNG logo -> preview updates -> download", async ({ page }) => {
     await page.goto("/create?type=url");
     await page.getByLabel("Website URL").fill("https://example.com");
     await expect(page.getByRole("img", { name: "Generated QR code" }).locator("canvas")).toBeVisible();
 
+    await page.getByRole("tab", { name: "Logo" }).click();
     await page.locator("#qr-logo-upload").setInputFiles(VALID_LOGO);
 
     // Once a logo is accepted, the panel switches to size/background controls
@@ -26,6 +27,7 @@ test.describe("Anonymous logo QR generation", () => {
   test("rejects a file that isn't really an image, even with a .png name", async ({ page }) => {
     await page.goto("/create?type=url");
     await page.getByLabel("Website URL").fill("https://example.com");
+    await page.getByRole("tab", { name: "Logo" }).click();
 
     await page.locator("#qr-logo-upload").setInputFiles(INVALID_LOGO);
 
@@ -37,12 +39,13 @@ test.describe("Anonymous logo QR generation", () => {
   test("removing a logo drops the size/background controls", async ({ page }) => {
     await page.goto("/create?type=url");
     await page.getByLabel("Website URL").fill("https://example.com");
+    await page.getByRole("tab", { name: "Logo" }).click();
     await page.locator("#qr-logo-upload").setInputFiles(VALID_LOGO);
     await expect(page.getByLabel("Logo size")).toBeVisible();
 
     await page.getByRole("button", { name: /remove/i }).click();
 
     await expect(page.getByLabel("Logo size")).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /upload logo/i })).toBeVisible();
+    await expect(page.getByText("Upload logo")).toBeVisible();
   });
 });

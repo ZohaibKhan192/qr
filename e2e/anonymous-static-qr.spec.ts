@@ -1,17 +1,12 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Anonymous static QR generation", () => {
-  test("home -> create -> URL QR -> preview -> download, with no account", async ({ page }) => {
+test.describe("QR generation", () => {
+  test("home page generator: URL QR -> preview -> download", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: /free qr codes with your logo/i })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /free qr codes/i })).toBeVisible();
 
-    // Styled as a link-navigating button (Base UI `render`), so its
-    // accessible role is "button" even though it's really an <a href>.
-    await page.getByRole("button", { name: "Create a Free QR Code" }).click();
-    // Critically: no redirect to /login — static QR never requires an account.
-    await expect(page).toHaveURL(/\/create$/);
-
-    await page.getByRole("radio", { name: /website url/i }).click();
+    // Website is the default type, so the URL field is ready immediately.
+    await expect(page.getByRole("radio", { name: "Website" })).toBeChecked();
     await page.getByLabel("Website URL").fill("https://example.com/test-page");
 
     const preview = page.getByRole("img", { name: "Generated QR code" });
@@ -23,10 +18,17 @@ test.describe("Anonymous static QR generation", () => {
     expect(download.suggestedFilename()).toMatch(/^qrforge-url-\d{4}-\d{2}-\d{2}\.png$/);
   });
 
-  test("stays on /create with no redirect to login (no account required)", async ({ page }) => {
+  test("the generator page loads with no account or redirect", async ({ page }) => {
     await page.goto("/create");
     await expect(page).toHaveURL(/\/create$/);
     await expect(page.getByRole("heading", { name: "Create a QR code" })).toBeVisible();
+  });
+
+  test("switching type updates the URL so it can be shared", async ({ page }) => {
+    await page.goto("/create");
+    await page.getByText("Wi-Fi", { exact: true }).click();
+    await expect(page).toHaveURL(/type=wifi/);
+    await expect(page.getByLabel("Network name (SSID)")).toBeVisible();
   });
 
   test("rejects a javascript: URL with a clear inline error, not a generated code", async ({ page }) => {
@@ -52,5 +54,12 @@ test.describe("Anonymous static QR generation", () => {
     await page.getByLabel("Latitude").fill("40.7128");
     await page.getByLabel("Longitude").fill("-74.0060");
     await expect(page.getByRole("img", { name: "Generated QR code" }).locator("canvas")).toBeVisible();
+  });
+
+  test("warns when the chosen colors are too low-contrast to scan", async ({ page }) => {
+    await page.goto("/create?type=url");
+    await page.getByLabel("Website URL").fill("https://example.com");
+    await page.locator("#qr-fg-color").fill("#eeeeee");
+    await expect(page.getByRole("status")).toContainText(/won't scan/i);
   });
 });

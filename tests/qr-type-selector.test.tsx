@@ -4,45 +4,40 @@ import userEvent from "@testing-library/user-event";
 import { QRTypeSelector } from "@/components/qr/qr-type-selector";
 import { QR_TYPES } from "@/constants/qr-types";
 
-const push = vi.fn();
+const replace = vi.fn();
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push }),
+  useRouter: () => ({ replace }),
   usePathname: () => "/create",
   useSearchParams: () => new URLSearchParams(),
 }));
 
 beforeEach(() => {
-  push.mockClear();
+  replace.mockClear();
 });
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
 
 describe("QRTypeSelector", () => {
   it("renders every supported QR type as a radio option", () => {
-    render(<QRTypeSelector />);
-
+    render(<QRTypeSelector value="url" />);
+    expect(screen.getAllByRole("radio")).toHaveLength(QR_TYPES.length);
     for (const type of QR_TYPES) {
-      expect(
-        screen.getByRole("radio", { name: new RegExp(escapeRegExp(type.label)) }),
-      ).toBeInTheDocument();
+      expect(screen.getByRole("radio", { name: type.shortLabel })).toBeInTheDocument();
     }
   });
 
-  it("navigates with the selected type in the URL when a type is chosen", async () => {
+  it("replaces the URL with the selected type, without adding history entries", async () => {
     const user = userEvent.setup();
-    render(<QRTypeSelector />);
+    render(<QRTypeSelector value="url" />);
 
-    await user.click(screen.getByRole("radio", { name: /website url/i }));
+    await user.click(screen.getByRole("radio", { name: "Wi-Fi" }));
 
-    expect(push).toHaveBeenCalledWith("/create?type=url", { scroll: false });
+    expect(replace).toHaveBeenCalledWith("/create?type=wifi", { scroll: false });
   });
 
-  it("marks none of the options as checked when no type is selected", () => {
-    render(<QRTypeSelector />);
-    const radios = screen.getAllByRole("radio");
-    expect(radios.every((radio) => radio.getAttribute("aria-checked") === "false")).toBe(true);
+  it("checks exactly the option matching the current value", () => {
+    render(<QRTypeSelector value="vcard" />);
+    const checked = screen.getAllByRole("radio").filter((radio) => (radio as HTMLInputElement).checked);
+    expect(checked).toHaveLength(1);
+    expect(checked[0]).toHaveAccessibleName("Contact");
   });
 });

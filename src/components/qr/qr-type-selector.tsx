@@ -5,46 +5,57 @@ import { cn } from "cn";
 import { QR_TYPES } from "@/constants/qr-types";
 import type { QRType } from "@/types/qr";
 
-export function QRTypeSelector() {
+/**
+ * The selected type lives in the URL (`?type=wifi`) so guide pages and the
+ * footer can deep-link straight into a pre-selected generator. `replace`,
+ * not `push`: flipping between types shouldn't fill the back-button history.
+ */
+export function QRTypeSelector({ value }: { value: QRType }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const selected = searchParams.get("type");
 
   function selectType(type: QRType) {
     const params = new URLSearchParams(searchParams);
     params.set("type", type);
-    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   }
 
   return (
-    <div
-      role="radiogroup"
-      aria-label="QR code type"
-      className="grid grid-cols-3 gap-2 sm:grid-cols-5"
-    >
-      {QR_TYPES.map((qrType) => {
-        const isSelected = selected === qrType.value;
-        return (
-          <button
-            key={qrType.value}
-            type="button"
-            role="radio"
-            aria-checked={isSelected}
-            title={qrType.description}
-            onClick={() => selectType(qrType.value)}
-            className={cn(
-              "flex min-h-20 flex-col items-start justify-between rounded-2xl border-2 p-3 text-left font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              isSelected
-                ? "border-brand-accent bg-brand-accent text-brand-accent-foreground shadow-[0_4px_0_var(--shadow-brand)]"
-                : "border-primary/10 bg-card hover:-translate-y-0.5 hover:border-brand-accent/50",
-            )}
-          >
-            <qrType.icon className="size-4" aria-hidden="true" />
-            <span className="text-sm">{qrType.label}</span>
-          </button>
-        );
-      })}
-    </div>
+    <fieldset>
+      <legend className="sr-only">QR code type</legend>
+      <div className="flex flex-wrap gap-2">
+        {QR_TYPES.map((qrType) => {
+          const isSelected = value === qrType.value;
+          return (
+            <label key={qrType.value} className="cursor-pointer" title={qrType.description}>
+              <input
+                type="radio"
+                name="qr-type"
+                value={qrType.value}
+                checked={isSelected}
+                onChange={() => selectType(qrType.value)}
+                className="peer sr-only"
+              />
+              <span
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold transition-all select-none",
+                  "peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50",
+                  isSelected
+                    ? "border-primary bg-primary text-primary-foreground shadow-[0_3px_0_var(--shadow-primary)]"
+                    : "bg-background text-muted-foreground hover:-translate-y-0.5 hover:border-brand-accent/60 hover:text-foreground",
+                )}
+              >
+                <qrType.icon
+                  className={cn("size-4", isSelected ? "text-brand-highlight dark:text-primary-foreground" : "text-brand-accent")}
+                  aria-hidden="true"
+                />
+                {qrType.shortLabel}
+              </span>
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from "cn";
 import {
   Accordion,
   AccordionContent,
@@ -20,27 +20,35 @@ export function FaqBrowser() {
 
   return (
     <div>
-      <Tabs
-        value={category}
-        onValueChange={(value) => setCategory(value as FaqCategory | typeof ALL)}
-      >
-        <TabsList className="h-auto flex-wrap justify-start">
-          {[ALL, ...FAQ_CATEGORIES].map((value) => (
-            <TabsTrigger key={value} value={value}>
-              {value}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
-
-      <Accordion className="mt-8">
-        {visible.map((faq) => (
-          <AccordionItem key={faq.question} value={faq.question}>
-            <AccordionTrigger>{faq.question}</AccordionTrigger>
-            <AccordionContent>{faq.answer}</AccordionContent>
-          </AccordionItem>
+      <div role="group" aria-label="Filter by topic" className="flex flex-wrap gap-2">
+        {[ALL, ...FAQ_CATEGORIES].map((value) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={category === value}
+            onClick={() => setCategory(value)}
+            className={cn(
+              "cursor-pointer rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+              category === value
+                ? "border-primary bg-primary text-primary-foreground"
+                : "bg-card text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {value}
+          </button>
         ))}
-      </Accordion>
+      </div>
+
+      <div className="mt-8 rounded-3xl border border-border/80 bg-card px-5 py-2 shadow-soft sm:px-7">
+        <Accordion>
+          {visible.map((faq) => (
+            <AccordionItem key={faq.question} value={faq.question}>
+              <AccordionTrigger className="py-4 text-base font-semibold">{faq.question}</AccordionTrigger>
+              <AccordionContent className="text-muted-foreground">{faq.answer}</AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </div>
     </div>
   );
 }

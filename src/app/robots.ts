@@ -1,13 +1,11 @@
 import type { MetadataRoute } from "next";
-import { env } from "@/lib/env";
+import { SITE } from "@/config/site";
+
+export const dynamic = "force-static";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: ["/dashboard", "/auth", "/reset-password"],
-    },
-    sitemap: `${env.NEXT_PUBLIC_APP_URL}/sitemap.xml`,
+    rules: { userAgent: "*", allow: "/" },
+    sitemap: `${SITE.url}/sitemap.xml`,
   };
 }

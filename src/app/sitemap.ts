@@ -1,9 +1,11 @@
 import type { MetadataRoute } from "next";
-import { env } from "@/lib/env";
+import { SITE } from "@/config/site";
 import { QR_TYPES } from "@/constants/qr-types";
 
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = env.NEXT_PUBLIC_APP_URL;
+  const base = SITE.url;
 
   return [
     { url: base, changeFrequency: "weekly", priority: 1 },
@@ -15,7 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     })),
     { url: `${base}/faq`, changeFrequency: "monthly", priority: 0.5 },
-    { url: `${base}/login`, changeFrequency: "monthly", priority: 0.3 },
-    { url: `${base}/signup`, changeFrequency: "monthly", priority: 0.3 },
+    { url: `${base}/privacy`, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${base}/terms`, changeFrequency: "yearly", priority: 0.2 },
   ];
 }

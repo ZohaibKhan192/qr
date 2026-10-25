@@ -30,7 +30,7 @@ export const QR_GUIDES: Record<QRType, QrGuide> = {
     ],
     bestPractices: [
       "Use the full URL with https:// - don't rely on a bare domain.",
-      "If the destination might ever change (a promo page, a menu, a seasonal campaign), create it as Dynamic instead of Static - static content is baked into the code permanently.",
+      "If the destination might change (a promo page, a seasonal campaign), point the code at a stable page you control and update that page instead - the QR content itself is permanent.",
       "Test the link in a browser before printing anything physical.",
     ],
     troubleshooting: [
@@ -42,7 +42,7 @@ export const QR_GUIDES: Record<QRType, QrGuide> = {
       {
         question: "It scans, but the link is dead",
         answer:
-          "For a static code, the only fix is generating and reprinting a new one. For a dynamic code, edit the destination from your dashboard - no reprint needed.",
+          "The link is baked into the code, so either restore the page at that address or generate and reprint a new code. Pointing codes at a page you own (and can redirect) avoids this.",
       },
     ],
   },
@@ -84,7 +84,7 @@ export const QR_GUIDES: Record<QRType, QrGuide> = {
     ],
     bestPractices: [
       "Put this on a guest network, not your main one - the QR code is exactly as sensitive as the password itself.",
-      "Changing the password means the code must be regenerated and reprinted - this type is static only.",
+      "Changing the password means the code must be regenerated and reprinted, since the password is stored inside the code itself.",
       "Double check the security type; a mismatch causes an instant \"cannot connect.\"",
     ],
     troubleshooting: [

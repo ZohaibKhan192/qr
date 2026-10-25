@@ -1,7 +1,5 @@
 import type { CornerDotType, CornerSquareType, DotType, ErrorCorrectionLevel } from "qr-code-styling";
 import { DEFAULT_LOGO_SIZE_RATIO } from "./logo-safety";
-import type { UpdateQrCustomizationInput } from "@/schemas/qr-code.schemas";
-import type { QrCustomization } from "@/types/api";
 
 export interface QRLogoOptions {
   objectUrl: string;
@@ -12,18 +10,21 @@ export interface QRLogoOptions {
 export interface QRCustomization {
   foregroundColor: string;
   backgroundColor: string;
+  /** Color of the three corner "eyes"; `null` means same as `foregroundColor`. */
+  eyeColor: string | null;
   dotsType: DotType;
   cornersSquareType: CornerSquareType;
   cornersDotType: CornerDotType;
-  /** Quiet zone, in modules — matches `qr-code-styling`'s `margin` (px at render size). */
+  /** Quiet zone in px at the 280px reference size — scaled with the output (see use-qr-code.ts). */
   margin: number;
   errorCorrectionLevel: ErrorCorrectionLevel;
   logo: QRLogoOptions | null;
 }
 
 export const DEFAULT_CUSTOMIZATION: QRCustomization = {
-  foregroundColor: "#18181b",
+  foregroundColor: "#0f2a33",
   backgroundColor: "#ffffff",
+  eyeColor: null,
   dotsType: "rounded",
   cornersSquareType: "extra-rounded",
   cornersDotType: "dot",
@@ -63,65 +64,21 @@ export function createLogo(objectUrl: string): QRLogoOptions {
   return { objectUrl, sizeRatio: DEFAULT_LOGO_SIZE_RATIO, hideBackgroundDots: true };
 }
 
-/**
- * Maps a persisted dynamic-QR customization (Sprint 5's `GET
- * /v1/qr-codes/:id` response) into the renderer's local `QRCustomization`
- * shape. `null` (no customization saved yet) maps to `DEFAULT_CUSTOMIZATION`
- * — a brand-new dynamic QR looks the same as it always has, it just hasn't
- * been explicitly saved. A logo with no resolvable `logoUrl` (the asset was
- * deleted, or hasn't finished uploading) is treated as no logo.
- */
-export function fromApiCustomization(api: QrCustomization | null | undefined): QRCustomization {
-  if (!api) {
-    return DEFAULT_CUSTOMIZATION;
-  }
-  return {
-    foregroundColor: api.foregroundColor,
-    backgroundColor: api.backgroundColor,
-    dotsType: api.dotsType as DotType,
-    cornersSquareType: api.cornersSquareType as CornerSquareType,
-    cornersDotType: api.cornersDotType as CornerDotType,
-    margin: api.margin,
-    errorCorrectionLevel: api.errorCorrectionLevel as ErrorCorrectionLevel,
-    logo:
-      api.logoAssetId && api.logoUrl
-        ? {
-            objectUrl: api.logoUrl,
-            sizeRatio: api.logoSizeRatio ?? DEFAULT_LOGO_SIZE_RATIO,
-            hideBackgroundDots: api.hideBackgroundDots,
-          }
-        : null,
-  };
+export interface ColorPreset {
+  name: string;
+  foregroundColor: string;
+  backgroundColor: string;
+  eyeColor: string | null;
 }
 
-/**
- * Maps the renderer's local `QRCustomization` state back into the API's
- * `PATCH .../customization` request shape. `logoAssetId` is threaded
- * through separately (not read off `customization.logo`, which only ever
- * holds a browser-local object URL or a temporary signed URL — never an
- * asset id) — `undefined` leaves the persisted logo untouched, `null`
- * clears it, and a string associates a newly-uploaded asset.
- */
-export function toApiCustomizationPatch(
-  customization: QRCustomization,
-  logoAssetId: string | null | undefined,
-): UpdateQrCustomizationInput {
-  return {
-    foregroundColor: customization.foregroundColor,
-    backgroundColor: customization.backgroundColor,
-    dotsType: customization.dotsType,
-    // `qr-code-styling`'s own types allow a couple of corner values this
-    // app's UI never actually offers (see CORNER_SQUARE_TYPE_OPTIONS/
-    // CORNER_DOT_TYPE_OPTIONS above, which is all `CustomizationPanel`'s
-    // `<Select>` can ever produce) — narrowed here to what the API schema
-    // actually accepts.
-    cornersSquareType: customization.cornersSquareType as UpdateQrCustomizationInput["cornersSquareType"],
-    cornersDotType: customization.cornersDotType as UpdateQrCustomizationInput["cornersDotType"],
-    margin: customization.margin,
-    errorCorrectionLevel: customization.errorCorrectionLevel,
-    logoAssetId,
-    ...(customization.logo
-      ? { logoSizeRatio: customization.logo.sizeRatio, hideBackgroundDots: customization.logo.hideBackgroundDots }
-      : {}),
-  };
-}
+/** Curated, scan-tested combinations: dark modules on a light ground, all well above 4:1 contrast. */
+export const COLOR_PRESETS: readonly ColorPreset[] = [
+  { name: "Ink", foregroundColor: "#0f2a33", backgroundColor: "#ffffff", eyeColor: null },
+  { name: "Mint", foregroundColor: "#0b5e4a", backgroundColor: "#f0fbf6", eyeColor: "#0f2a33" },
+  { name: "Ocean", foregroundColor: "#1d3f8f", backgroundColor: "#f2f6ff", eyeColor: "#0b1f4d" },
+  { name: "Grape", foregroundColor: "#4c1d95", backgroundColor: "#faf5ff", eyeColor: "#7c3aed" },
+  { name: "Ember", foregroundColor: "#9a3412", backgroundColor: "#fff7ed", eyeColor: "#ea580c" },
+  { name: "Rose", foregroundColor: "#9f1239", backgroundColor: "#fff1f2", eyeColor: "#e11d48" },
+  { name: "Forest", foregroundColor: "#14532d", backgroundColor: "#f7fee7", eyeColor: "#65a30d" },
+  { name: "Mono", foregroundColor: "#000000", backgroundColor: "#ffffff", eyeColor: null },
+];

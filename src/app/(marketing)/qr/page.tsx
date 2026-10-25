@@ -1,47 +1,46 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { ArrowRight } from "lucide-react";
 import { QR_TYPES } from "@/constants/qr-types";
 import { QR_GUIDES } from "@/content/qr-guides";
-import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { PageHeader } from "@/components/marketing/page-header";
+import { AdSlot } from "@/components/ads/ad-slot";
 
 export const metadata: Metadata = {
-  title: "QR Code Guides",
+  title: "QR Code Types & Guides",
   description: "How each QR code type works, what it's for, and how to avoid a code that won't scan.",
 };
 
 export default function QrGuidesIndexPage() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-      <nav className="text-sm text-muted-foreground" aria-label="Breadcrumb">
-        <Link href="/" className="hover:text-foreground">
-          Home
-        </Link>
-        <span className="mx-1.5" aria-hidden="true">/</span>
-        <span className="text-foreground">Guides</span>
-      </nav>
-
-      <div className="mt-4 mb-10 space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">QR code guides</h1>
-        <p className="max-w-2xl text-muted-foreground">
-          What each QR code type is for, the fields it needs, and how to keep it scannable.
-        </p>
+    <>
+      <PageHeader
+        crumbs={[{ href: "/", label: "Home" }, { label: "QR types" }]}
+        title="QR code types & guides"
+        description="What each QR code type is for, the details it needs, and how to keep it scannable."
+      />
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {QR_TYPES.map((qrType) => (
+            <Link
+              key={qrType.value}
+              href={`/qr/${qrType.value}`}
+              className="group flex flex-col rounded-3xl border border-border/80 bg-card p-6 shadow-soft transition-all hover:-translate-y-1 hover:border-brand-accent/50"
+            >
+              <span className="grid size-12 place-items-center rounded-2xl bg-accent text-brand-accent transition-colors group-hover:bg-brand-accent group-hover:text-brand-accent-foreground">
+                <qrType.icon className="size-5" aria-hidden="true" />
+              </span>
+              <h2 className="mt-5 text-lg font-bold">{qrType.label}</h2>
+              <p className="mt-1 flex-1 text-sm text-muted-foreground">{QR_GUIDES[qrType.value].tagline}</p>
+              <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-accent">
+                Read guide
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </span>
+            </Link>
+          ))}
+        </div>
+        <AdSlot placement="content" className="mx-auto mt-14 max-w-4xl" />
       </div>
-
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {QR_TYPES.map((qrType) => (
-          <Link key={qrType.value} href={`/qr/${qrType.value}`} className="group">
-            <Card className="h-full transition-all group-hover:-translate-y-0.5 group-hover:border-brand-info/50">
-              <CardHeader>
-                <span className="flex size-10 items-center justify-center rounded-lg bg-brand-accent/10 text-brand-accent">
-                  <qrType.icon className="size-5" aria-hidden="true" />
-                </span>
-                <CardTitle className="pt-2 text-lg">{qrType.label}</CardTitle>
-                <CardDescription>{QR_GUIDES[qrType.value].tagline}</CardDescription>
-              </CardHeader>
-            </Card>
-          </Link>
-        ))}
-      </div>
-    </div>
+    </>
   );
 }

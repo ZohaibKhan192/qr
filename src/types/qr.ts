@@ -8,5 +8,3 @@ export type QRType =
   | "sms"
   | "whatsapp"
   | "location";
-
-export type QRMode = "static" | "dynamic";
