@@ -76,6 +76,12 @@ export function QRCodeForm({ type, state, onChange }: QRCodeFormProps) {
                 onChange({ ...state, wifi: { ...state.wifi, ssid: event.target.value } })
               }
             />
+            {state.wifi.ssid !== state.wifi.ssid.trim() && state.wifi.ssid.trim() !== "" && (
+              <p className="text-xs text-muted-foreground">
+                This name starts or ends with a space. It&apos;s kept exactly as typed, which is
+                right if your router&apos;s name really has one. Remove it if it isn&apos;t.
+              </p>
+            )}
           </Field>
           <OptionGroup
             name="qr-wifi-security"
