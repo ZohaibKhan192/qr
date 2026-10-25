@@ -4,7 +4,7 @@ import { SITE } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: `How ${SITE.name} handles your data - and why your QR code content never leaves your device.`,
+  description: `How ${SITE.name} handles your data, and why your QR code content never leaves your device.`,
 };
 
 export default function PrivacyPage() {

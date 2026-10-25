@@ -1,35 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Bricolage_Grotesque, Figtree, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { SITE } from "@/config/site";
 import { ADSENSE_CLIENT_ID } from "@/config/ads";
 import "./globals.css";
 
-const figtree = Figtree({
-  variable: "--font-body",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-});
-
-const title = `${SITE.name} - Free QR Code Generator, No Sign-up, No Watermark`;
+const title = `Free QR Code Generator | ${SITE.name}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
     default: title,
-    template: `%s - ${SITE.name}`,
+    template: `%s | ${SITE.name}`,
   },
   description: SITE.description,
   icons: { icon: "/favicon.ico" },
@@ -50,8 +33,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7fbf9" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f1a20" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d1117" },
   ],
 };
 
@@ -60,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${figtree.variable} ${geistMono.variable} ${bricolage.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>

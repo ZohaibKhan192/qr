@@ -2,13 +2,8 @@
 
 import { useState } from "react";
 import { cn } from "cn";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import { FAQ_CATEGORIES, FAQ_ITEMS, type FaqCategory } from "@/content/faq";
+import { FaqList } from "./faq-list";
 
 const ALL = "All" as const;
 
@@ -20,7 +15,7 @@ export function FaqBrowser() {
 
   return (
     <div>
-      <div role="group" aria-label="Filter by topic" className="flex flex-wrap gap-2">
+      <div role="group" aria-label="Filter by topic" className="flex flex-wrap gap-x-6 gap-y-2 border-b border-border">
         {[ALL, ...FAQ_CATEGORIES].map((value) => (
           <button
             key={value}
@@ -28,10 +23,10 @@ export function FaqBrowser() {
             aria-pressed={category === value}
             onClick={() => setCategory(value)}
             className={cn(
-              "cursor-pointer rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+              "-mb-px cursor-pointer border-b-2 pb-2.5 text-[15px] transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
               category === value
-                ? "border-primary bg-primary text-primary-foreground"
-                : "bg-card text-muted-foreground hover:text-foreground",
+                ? "border-primary font-medium text-link"
+                : "border-transparent text-soft hover:text-foreground",
             )}
           >
             {value}
@@ -39,15 +34,8 @@ export function FaqBrowser() {
         ))}
       </div>
 
-      <div className="mt-8 rounded-3xl border border-border/80 bg-card px-5 py-2 shadow-soft sm:px-7">
-        <Accordion>
-          {visible.map((faq) => (
-            <AccordionItem key={faq.question} value={faq.question}>
-              <AccordionTrigger className="py-4 text-base font-semibold">{faq.question}</AccordionTrigger>
-              <AccordionContent className="text-muted-foreground">{faq.answer}</AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+      <div className="mt-6">
+        <FaqList items={visible} />
       </div>
     </div>
   );

@@ -43,13 +43,12 @@ export function AdSlot({ placement, shape = "horizontal", className }: AdSlotPro
       <AdFrame className={className}>
         <div
           className={cn(
-            "flex w-full items-center justify-center rounded-2xl border-2 border-dashed border-border bg-muted/40 text-center text-xs text-muted-foreground",
+            "flex w-full items-center justify-center rounded-lg border border-dashed border-input bg-subtle text-center text-xs text-faint",
             RESERVED_HEIGHT[shape],
           )}
         >
           <span>
-            Ad placement <code className="font-mono">{placement}</code> - set
-            NEXT_PUBLIC_ADSENSE_* to show a real ad
+            Ad slot <code className="font-mono">{placement}</code> (shown in development only)
           </span>
         </div>
       </AdFrame>
@@ -66,9 +65,7 @@ export function AdSlot({ placement, shape = "horizontal", className }: AdSlotPro
 function AdFrame({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <aside aria-label="Advertisement" className={cn("w-full", className)}>
-      <p className="mb-1.5 text-center text-[10px] font-semibold tracking-[0.18em] text-muted-foreground/70 uppercase">
-        Advertisement
-      </p>
+      <p className="mb-1 text-center text-[11px] text-faint">Advertisement</p>
       {children}
     </aside>
   );

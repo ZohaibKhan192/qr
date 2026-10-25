@@ -5,23 +5,24 @@ import { SiteLogo } from "./site-logo";
 
 const COLUMNS = [
   {
-    title: "Product",
-    links: [
-      { href: "/create", label: "QR code generator" },
-      { href: "/qr", label: "All QR types" },
-      { href: "/faq", label: "FAQ" },
-    ],
-  },
-  {
-    title: "Popular",
-    links: QR_TYPES.slice(0, 4).map((qrType) => ({
+    title: "QR code generator",
+    links: QR_TYPES.slice(0, 5).map((qrType) => ({
       href: `/create?type=${qrType.value}`,
-      label: `${qrType.label} QR`,
+      label: `${qrType.label} QR code`,
     })),
   },
   {
-    title: "Legal",
+    title: "More types",
+    links: QR_TYPES.slice(5).map((qrType) => ({
+      href: `/create?type=${qrType.value}`,
+      label: `${qrType.label} QR code`,
+    })),
+  },
+  {
+    title: "Help",
     links: [
+      { href: "/qr", label: "QR code types" },
+      { href: "/faq", label: "FAQ" },
       { href: "/privacy", label: "Privacy policy" },
       { href: "/terms", label: "Terms of use" },
     ],
@@ -30,25 +31,21 @@ const COLUMNS = [
 
 export function MarketingFooter() {
   return (
-    <footer className="mt-auto bg-ink text-ink-foreground">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_repeat(3,1fr)] lg:px-8">
+    <footer className="mt-auto border-t border-border bg-card">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
         <div className="space-y-3">
           <SiteLogo />
-          <p className="max-w-xs text-sm text-ink-muted">
-            Free QR codes with your logo and colors. No sign-up, no watermark, no expiry - made
-            right in your browser.
+          <p className="max-w-xs text-sm text-muted-foreground">
+            The free QR code generator. No sign-up, no watermark, and your codes never expire.
           </p>
         </div>
-
         {COLUMNS.map((column) => (
-          <nav key={column.title} aria-label={column.title} className="space-y-3">
-            <p className="text-xs font-bold tracking-[0.16em] text-ink-muted uppercase">
-              {column.title}
-            </p>
-            <ul className="space-y-2 text-sm">
+          <nav key={column.title} aria-label={column.title}>
+            <p className="text-sm font-semibold text-foreground">{column.title}</p>
+            <ul className="mt-3 space-y-2 text-sm">
               {column.links.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="transition-colors hover:text-brand-highlight">
+                  <Link href={link.href} className="text-muted-foreground hover:text-link">
                     {link.label}
                   </Link>
                 </li>
@@ -57,10 +54,10 @@ export function MarketingFooter() {
           </nav>
         ))}
       </div>
-      <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-ink-muted sm:flex-row sm:justify-between sm:px-6 lg:px-8">
+      <div className="border-t border-border/60">
+        <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-5 text-xs text-faint sm:flex-row sm:justify-between sm:px-6">
           <p>
-            © {new Date().getFullYear()} {SITE.name}. Free forever, supported by ads.
+            © {new Date().getFullYear()} {SITE.name}. Free to use, supported by ads.
           </p>
           <p>QR Code is a registered trademark of DENSO WAVE INCORPORATED.</p>
         </div>

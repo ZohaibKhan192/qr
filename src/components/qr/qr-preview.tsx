@@ -2,14 +2,13 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { Check, Copy, Download, QrCode, ShieldCheck } from "lucide-react";
+import { Check, CircleCheck, Copy, Download, QrCode } from "lucide-react";
 import { cn } from "cn";
 import { Button } from "@/components/ui/button";
 import { useQrCode } from "@/hooks/use-qr-code";
 import { SITE } from "@/config/site";
 import type { QRCustomization } from "@/lib/qr/customization";
 import type { QRType } from "@/types/qr";
-import { OptionGroup } from "./option-group";
 
 interface QRPreviewProps {
   payload: string | null;
@@ -17,40 +16,33 @@ interface QRPreviewProps {
   type: QRType;
 }
 
-const EXPORT_SIZES = [
-  { value: "512", label: "512 px" },
-  { value: "1024", label: "1024 px" },
-  { value: "2048", label: "2048 px" },
-] as const;
-
-type ExportSize = (typeof EXPORT_SIZES)[number]["value"];
+const EXPORT_SIZES = [256, 512, 1024, 2048, 4096] as const;
 
 function filenameFor(type: QRType): string {
   const date = new Date().toISOString().slice(0, 10);
   return `${SITE.name.toLowerCase()}-${type}-${date}`;
 }
 
-/** Camera-viewfinder corner brackets framing the code. */
-function ViewfinderCorners({ active }: { active: boolean }) {
-  const base = "pointer-events-none absolute size-7 border-brand-accent transition-opacity";
-  return (
-    <>
-      <span className={cn(base, "top-3 left-3 rounded-tl-xl border-t-[3px] border-l-[3px]", !active && "opacity-30")} />
-      <span className={cn(base, "top-3 right-3 rounded-tr-xl border-t-[3px] border-r-[3px]", !active && "opacity-30")} />
-      <span className={cn(base, "bottom-3 left-3 rounded-bl-xl border-b-[3px] border-l-[3px]", !active && "opacity-30")} />
-      <span className={cn(base, "right-3 bottom-3 rounded-br-xl border-r-[3px] border-b-[3px]", !active && "opacity-30")} />
-    </>
-  );
-}
+const PERKS = ["Never expires", "Unlimited scans", "No watermark"] as const;
 
 export function QRPreview({ payload, customization, type }: QRPreviewProps) {
-  const { containerRef, error, isReady, download, copyPngToClipboard, canCopyToClipboard } =
-    useQrCode({ payload, customization });
+  const { canvasRef, error, isReady, download, copyPngToClipboard, canCopyToClipboard } = useQrCode({
+    payload,
+    customization,
+  });
   const [copied, setCopied] = useState(false);
-  const [size, setSize] = useState<ExportSize>("1024");
+  const [size, setSize] = useState<number>(1024);
+  const [busy, setBusy] = useState<"png" | "svg" | null>(null);
 
   async function handleDownload(extension: "png" | "svg") {
-    await download(extension, filenameFor(type), Number(size));
+    setBusy(extension);
+    try {
+      await download(extension, filenameFor(type), size);
+    } catch {
+      toast.error("Something went wrong creating the file. Please try again.");
+    } finally {
+      setBusy(null);
+    }
   }
 
   async function handleCopy() {
@@ -59,120 +51,101 @@ export function QRPreview({ payload, customization, type }: QRPreviewProps) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } else {
-      toast.error("Copying to the clipboard isn't supported in this browser.");
+      toast.error("Copying images isn't supported in this browser.");
     }
   }
 
   const showPlaceholder = !payload;
   const showError = Boolean(payload && error);
   const showCode = Boolean(payload && !error);
+  const canExport = showCode && isReady;
 
   return (
-    <section
-      aria-labelledby="qr-preview-heading"
-      className="overflow-hidden rounded-3xl border border-border/80 bg-card shadow-soft"
-    >
-      <div className="flex items-center justify-between gap-3 border-b px-5 py-4">
-        <h2 id="qr-preview-heading" className="flex items-center gap-2.5 text-base font-bold">
-          <span className="grid size-6 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-            3
-          </span>
-          Download
-        </h2>
-        {showCode ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-success/12 px-3 py-1 text-xs font-bold text-brand-success">
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand-success opacity-60 motion-reduce:hidden" />
-              <span className="relative inline-flex size-2 rounded-full bg-brand-success" />
-            </span>
-            Ready to scan
-          </span>
-        ) : (
-          <span className="text-xs font-semibold text-muted-foreground">Live preview</span>
+    <section aria-label="Preview and download" className="flex flex-col items-center gap-5 p-6 sm:p-8">
+      <div className="flex w-full max-w-[240px] items-center justify-center">
+        {showPlaceholder && (
+          <div className="flex aspect-square w-full flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-input bg-card px-6 text-center">
+            <QrCode className="size-8 text-faint" aria-hidden="true" />
+            <p className="text-sm text-muted-foreground">Enter your content to see your QR code</p>
+          </div>
         )}
+        {showError && (
+          <p
+            role="alert"
+            className="flex aspect-square w-full items-center rounded-lg border border-destructive/30 bg-card px-5 text-center text-sm text-destructive"
+          >
+            {error}
+          </p>
+        )}
+        <div
+          role="img"
+          aria-label={payload ? "Generated QR code" : undefined}
+          className={cn("qr-pop w-full rounded-lg bg-plate p-3 shadow-sm ring-1 ring-border", !showCode && "hidden")}
+        >
+          <canvas ref={canvasRef} className="block h-auto w-full" />
+        </div>
       </div>
 
-      <div className="space-y-5 p-5">
-        <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl bg-cream">
-          <div className="absolute inset-0 bg-dots text-foreground/[0.06]" aria-hidden="true" />
-          <ViewfinderCorners active={showCode} />
+      <div className="w-full rounded-lg border border-border bg-card p-4">
+        <p className="text-sm font-semibold text-foreground">Static QR code</p>
+        <ul className="mt-2 space-y-1.5">
+          {PERKS.map((perk) => (
+            <li key={perk} className="flex items-center gap-2 text-sm text-soft">
+              <CircleCheck className="size-4 text-brand-success" aria-hidden="true" />
+              {perk}
+            </li>
+          ))}
+        </ul>
+      </div>
 
-          {showPlaceholder && (
-            <div className="relative flex flex-col items-center gap-3 px-8 text-center">
-              <span className="grid size-14 place-items-center rounded-2xl bg-card text-muted-foreground shadow-soft">
-                <QrCode className="size-7" aria-hidden="true" />
-              </span>
-              <p className="text-sm text-muted-foreground">
-                Fill in your content and your code appears here, instantly.
-              </p>
-            </div>
-          )}
-          {showError && (
-            <div role="alert" className="relative px-8 text-center text-sm text-destructive">
-              {error}
-            </div>
-          )}
-
-          {/* Always mounted (just hidden) so the qr-code-styling canvas keeps a stable container to render into. */}
-          <div
-            ref={containerRef}
-            role="img"
-            aria-label={payload ? "Generated QR code" : undefined}
-            className={cn(
-              "qr-pop relative w-[72%] overflow-hidden rounded-xl shadow-soft [&>canvas]:block [&>canvas]:h-auto! [&>canvas]:w-full!",
-              !showCode && "hidden",
-            )}
-          />
-        </div>
-
-        <OptionGroup
-          name="qr-export-size"
-          legend="PNG size"
-          value={size}
-          options={EXPORT_SIZES}
-          onChange={setSize}
-        />
-
-        <div className="grid grid-cols-2 gap-2">
-          <Button
-            type="button"
-            size="lg"
-            variant="brand"
-            disabled={!showCode || !isReady}
-            onClick={() => handleDownload("png")}
+      <div className="w-full space-y-3">
+        <Button
+          type="button"
+          size="lg"
+          className="h-12 w-full text-[17px]"
+          disabled={!canExport || busy !== null}
+          onClick={() => handleDownload("png")}
+        >
+          <Download className="size-5" aria-hidden="true" />
+          {busy === "png" ? "Preparing…" : "Download PNG"}
+        </Button>
+        <div className="flex gap-2">
+          <label className="sr-only" htmlFor="qr-export-size">
+            Image size
+          </label>
+          <select
+            id="qr-export-size"
+            value={size}
+            onChange={(event) => setSize(Number(event.target.value))}
+            className="h-10 flex-1 cursor-pointer rounded-lg border border-input bg-card px-3 text-sm text-body outline-none focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15"
           >
-            <Download aria-hidden="true" />
-            PNG
-          </Button>
+            {EXPORT_SIZES.map((option) => (
+              <option key={option} value={option}>
+                {option} × {option} px
+              </option>
+            ))}
+          </select>
           <Button
             type="button"
-            size="lg"
             variant="outline"
-            disabled={!showCode || !isReady}
+            className="h-10"
+            disabled={!canExport || busy !== null}
             onClick={() => handleDownload("svg")}
           >
-            <Download aria-hidden="true" />
-            SVG
+            {busy === "svg" ? "Preparing…" : "SVG"}
           </Button>
-          {canCopyToClipboard && (
-            <Button
-              type="button"
-              variant="ghost"
-              className="col-span-2"
-              disabled={!showCode || !isReady}
-              onClick={handleCopy}
-            >
-              {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-              {copied ? "Copied to clipboard" : "Copy image"}
-            </Button>
-          )}
         </div>
-
-        <p className="flex items-start gap-2 rounded-xl bg-muted/60 px-3 py-2.5 text-xs text-muted-foreground">
-          <ShieldCheck className="mt-px size-4 shrink-0 text-brand-accent" aria-hidden="true" />
-          No watermark, no expiry. Made entirely on your device - nothing you type is sent
-          anywhere. SVG is best for print.
-        </p>
+        {canCopyToClipboard && (
+          <button
+            type="button"
+            disabled={!canExport}
+            onClick={handleCopy}
+            className="mx-auto flex cursor-pointer items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-link hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+            {copied ? "Copied" : "Copy image"}
+          </button>
+        )}
       </div>
     </section>
   );

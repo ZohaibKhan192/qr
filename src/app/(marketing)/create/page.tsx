@@ -1,38 +1,42 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { CircleCheck } from "lucide-react";
 import { QRCreator } from "@/components/qr/qr-creator";
-import { PageHeader } from "@/components/marketing/page-header";
 import { AdSlot } from "@/components/ads/ad-slot";
 
 export const metadata: Metadata = {
-  title: "Create a Free QR Code",
+  title: "Create a QR Code",
   description:
-    "Create a free QR code with your logo and colors. No sign-up, no watermark, and it never expires.",
+    "Create a free QR code with your logo, colors and a frame. No sign-up, no watermark, and it doesn't expire.",
 };
+
+const TRUST = ["No sign-up", "No watermark", "QR codes don't expire"] as const;
 
 export default function CreateQrPage() {
   return (
-    <>
-      <PageHeader
-        crumbs={[{ href: "/", label: "Home" }, { label: "Generator" }]}
-        title="Create a QR code"
-        description={
-          <>
-            Free, unlimited, and it never expires.{" "}
-            <Link href="/qr" className="font-semibold text-brand-highlight underline-offset-4 hover:underline">
-              Not sure which type to use?
-            </Link>
-          </>
-        }
-        className="pb-16"
-      />
-      <div className="relative mx-auto -mt-10 max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">
-        <Suspense>
-          <QRCreator />
-        </Suspense>
-        <AdSlot placement="create" className="mx-auto mt-14 max-w-4xl" />
+    <div className="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6">
+      <div className="text-center">
+        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Create a QR code</h1>
+        <p className="mt-3 text-lg text-soft">
+          Not sure which type you need?{" "}
+          <Link href="/qr" className="font-medium text-link hover:underline">
+            See what each one does
+          </Link>
+        </p>
       </div>
-    </>
+      <Suspense>
+        <QRCreator className="mt-8" />
+      </Suspense>
+      <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-[15px] text-body">
+        {TRUST.map((item) => (
+          <li key={item} className="flex items-center gap-2">
+            <CircleCheck className="size-4.5 text-brand-success" aria-hidden="true" />
+            {item}
+          </li>
+        ))}
+      </ul>
+      <AdSlot placement="create" className="mt-12" />
+    </div>
   );
 }

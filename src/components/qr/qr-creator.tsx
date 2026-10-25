@@ -11,23 +11,21 @@ import { buildPayload } from "@/lib/qr/build-payload";
 import { toContentInput } from "@/lib/qr/to-content-input";
 import { DEFAULT_QR_FORM_STATE } from "@/lib/qr/form-state";
 import { DEFAULT_CUSTOMIZATION } from "@/lib/qr/customization";
-import { DEFAULT_QR_TYPE, QR_TYPES, isQRType } from "@/constants/qr-types";
+import { DEFAULT_QR_TYPE, isQRType } from "@/constants/qr-types";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 
 /**
- * The whole generator: pick a type, fill in content, style it, download.
- * Everything runs in the browser - there is no backend request and nothing
- * is persisted.
+ * The generator card: content and design on the left, a gray panel with
+ * the preview and downloads on the right. Everything runs in the browser.
+ * There is no backend request and nothing is stored.
  *
- * Layout: on large screens the two input steps stack on the left with the
- * preview sticky on the right; on phones the preview sits between them so
- * people see their code right after typing, before scrolling into styling.
+ * On phones the preview panel sits between content and design, so people
+ * see their code right after typing.
  */
 export function QRCreator({ className }: { className?: string }) {
   const searchParams = useSearchParams();
   const requestedType = searchParams.get("type");
   const type = isQRType(requestedType) ? requestedType : DEFAULT_QR_TYPE;
-  const definition = QR_TYPES.find((qrType) => qrType.value === type);
 
   const [formState, setFormState] = useState(DEFAULT_QR_FORM_STATE);
   const [customization, setCustomization] = useState(DEFAULT_CUSTOMIZATION);
@@ -39,25 +37,24 @@ export function QRCreator({ className }: { className?: string }) {
   const debouncedPayloadResult = useDebouncedValue(payloadResult, 200);
 
   const payload = debouncedPayloadResult.ok ? debouncedPayloadResult.payload : null;
-  // Only surface a validation error once the visitor has actually typed
-  // something for this type — an empty form shouldn't open with a red error.
+  // Only show a validation error once the visitor has typed something for
+  // this type. An empty form shouldn't open with a red error.
   const contentError =
     touchedType === type && !debouncedPayloadResult.ok ? debouncedPayloadResult.error : null;
 
   return (
     <div
       className={cn(
-        "grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr] lg:items-start",
+        "grid rounded-xl border-2 border-input/70 bg-card shadow-sm lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]",
         className,
       )}
     >
-      <StudioStep step={1} title="Add your content" className="lg:col-start-1 lg:row-start-1">
+      <section aria-labelledby="generator-content" className="p-6 sm:p-8 lg:col-start-1 lg:row-start-1 lg:pb-4">
+        <h2 id="generator-content" className="mb-4 text-lg font-semibold text-foreground">
+          Set QR code content
+        </h2>
         <QRTypeSelector value={type} />
-        <div className="mt-5 rounded-2xl border bg-muted/30 p-4 sm:p-5">
-          <p className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
-            {definition && <definition.icon className="size-4 text-brand-accent" aria-hidden="true" />}
-            {definition?.description}
-          </p>
+        <div className="mt-5">
           <QRCodeForm
             type={type}
             state={formState}
@@ -67,48 +64,25 @@ export function QRCreator({ className }: { className?: string }) {
             }}
           />
           {contentError && (
-            <p role="alert" className="mt-3 text-sm font-medium text-destructive">
+            <p role="alert" className="mt-3 text-sm text-destructive">
               {contentError}
             </p>
           )}
         </div>
-      </StudioStep>
+      </section>
 
-      <div className="lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-        <QRPreview payload={payload} customization={customization} type={type} />
+      <div className="border-y border-border bg-subtle lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:rounded-r-[10px] lg:border-y-0 lg:border-l">
+        <div className="lg:sticky lg:top-4">
+          <QRPreview payload={payload} customization={customization} type={type} />
+        </div>
       </div>
 
-      <StudioStep step={2} title="Make it yours" className="lg:col-start-1 lg:row-start-2">
+      <section aria-labelledby="generator-design" className="p-6 pt-6 sm:p-8 lg:col-start-1 lg:row-start-2 lg:pt-4">
+        <h2 id="generator-design" className="mb-4 text-lg font-semibold text-foreground">
+          Design your QR code
+        </h2>
         <CustomizationPanel value={customization} onChange={setCustomization} />
-      </StudioStep>
+      </section>
     </div>
-  );
-}
-
-function StudioStep({
-  step,
-  title,
-  className,
-  children,
-}: {
-  step: number;
-  title: string;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  const headingId = `studio-step-${step}`;
-  return (
-    <section
-      aria-labelledby={headingId}
-      className={cn("rounded-3xl border border-border/80 bg-card p-5 shadow-soft sm:p-6", className)}
-    >
-      <h2 id={headingId} className="mb-4 flex items-center gap-2.5 text-base font-bold">
-        <span className="grid size-6 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-          {step}
-        </span>
-        {title}
-      </h2>
-      {children}
-    </section>
   );
 }

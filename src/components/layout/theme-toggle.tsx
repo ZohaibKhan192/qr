@@ -12,12 +12,14 @@ export function ThemeToggle() {
       type="button"
       variant="ghost"
       size="icon"
-      aria-label="Toggle dark mode"
+      aria-label="Switch between light and dark theme"
+      title="Toggle theme"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+      className="text-soft hover:text-foreground"
     >
-      {/* Both icons render; CSS picks one, so there's no hydration flash. */}
-      <Sun className="size-4.5 dark:hidden" aria-hidden="true" />
-      <Moon className="hidden size-4.5 dark:block" aria-hidden="true" />
+      {/* Both icons render and CSS shows the right one, so there's no flash before hydration. */}
+      <Moon className="size-[18px] dark:hidden" aria-hidden="true" />
+      <Sun className="hidden size-[18px] dark:block" aria-hidden="true" />
     </Button>
   );
 }

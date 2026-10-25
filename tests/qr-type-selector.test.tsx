@@ -17,12 +17,22 @@ beforeEach(() => {
 });
 
 describe("QRTypeSelector", () => {
-  it("renders every supported QR type as a radio option", () => {
+  it("shows the common types as tabs and the rest under More", async () => {
+    const user = userEvent.setup();
     render(<QRTypeSelector value="url" />);
+    expect(screen.getAllByRole("radio")).toHaveLength(6);
+
+    await user.click(screen.getByRole("button", { name: /more/i }));
+
     expect(screen.getAllByRole("radio")).toHaveLength(QR_TYPES.length);
-    for (const type of QR_TYPES) {
-      expect(screen.getByRole("radio", { name: type.shortLabel })).toBeInTheDocument();
+    for (const type of ["Phone", "SMS", "Location"]) {
+      expect(screen.getByRole("radio", { name: type })).toBeInTheDocument();
     }
+  });
+
+  it("labels the More button with the selected type when it's one of the extras", () => {
+    render(<QRTypeSelector value="location" />);
+    expect(screen.getByRole("button", { name: /location/i })).toHaveAttribute("aria-expanded", "false");
   });
 
   it("replaces the URL with the selected type, without adding history entries", async () => {

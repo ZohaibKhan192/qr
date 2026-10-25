@@ -53,13 +53,13 @@ export function checkScanContrast(foreground: string, background: string): Contr
   if (ratio < 3) {
     return {
       level: "bad",
-      message: `Contrast is only ${ratio.toFixed(1)}:1 - many phones won't scan this. Aim for a darker code or a lighter background.`,
+      message: `Contrast is only ${ratio.toFixed(1)}:1, so many phones won't scan this. Use a darker code or a lighter background.`,
     };
   }
   if (fg > bg) {
     return {
       level: "warn",
-      message: "Light code on a dark background is inverted - some scanners can't read it. Test with several phones.",
+      message: "Light code on a dark background is hard for some phones to read. Test it with a few before printing.",
     };
   }
   if (ratio < 4.5) {

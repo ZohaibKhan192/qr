@@ -1,4 +1,4 @@
-import type { ErrorCorrectionLevel } from "qr-code-styling";
+import type { ErrorCorrectionLevel } from "./customization";
 
 const LEVEL_ORDER: readonly ErrorCorrectionLevel[] = ["L", "M", "Q", "H"];
 

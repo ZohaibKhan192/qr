@@ -15,219 +15,207 @@ export interface QrGuide {
   troubleshooting: TroubleshootingEntry[];
 }
 
+/*
+ * Copy rules for this file: describe only what the generator actually
+ * supports, keep sentences plain, and avoid dash-joined clauses.
+ */
 export const QR_GUIDES: Record<QRType, QrGuide> = {
   url: {
     type: "url",
-    tagline: "Send people to any web page.",
+    tagline: "Opens a web page when scanned.",
     whatItIs:
-      "Encodes a web address. Scanning opens the link directly in the phone's browser - no app required.",
-    fields: ["Destination URL"],
+      "The most common kind of QR code. It holds a web address, and the phone's camera offers to open it in the browser. No app is needed.",
+    fields: ["The full URL, starting with https://"],
     steps: [
-      'Choose "Website URL" as the type.',
-      "Enter the full URL, including https://.",
-      "Customize colors, logo, and error correction if you want.",
-      "Download as PNG or SVG - free, no account.",
+      "Pick Website as the type.",
+      "Paste the full address, including https://.",
+      "Change the colors or add a logo if you like.",
+      "Download a PNG for screens or an SVG for print.",
     ],
     bestPractices: [
-      "Use the full URL with https:// - don't rely on a bare domain.",
-      "If the destination might change (a promo page, a seasonal campaign), point the code at a stable page you control and update that page instead - the QR content itself is permanent.",
-      "Test the link in a browser before printing anything physical.",
+      "Paste the address rather than typing it. One wrong character and the code leads nowhere.",
+      "The address is stored in the code itself and can't be changed after printing. If it might change, point the code at a page you control and update that page instead.",
+      "Open the link in a browser once before you send anything to the printer.",
     ],
     troubleshooting: [
       {
-        question: "The code won't scan at all",
+        question: "The code won't scan",
         answer:
-          "Check contrast - dark modules on a light background scan best - and make sure the quiet-zone margin around the code wasn't cropped when it was placed into a design.",
+          "Usually it's contrast or margins. Dark code on a light background scans best, and the blank border around the code shouldn't be cropped away when you place it in a design.",
       },
       {
-        question: "It scans, but the link is dead",
+        question: "It scans, but the page is gone",
         answer:
-          "The link is baked into the code, so either restore the page at that address or generate and reprint a new code. Pointing codes at a page you own (and can redirect) avoids this.",
+          "The code can only ever open the address it was made with. Bring the page back at that address, or set up a redirect from it.",
       },
     ],
   },
   text: {
     type: "text",
-    tagline: "Show a short message, no app or link involved.",
+    tagline: "Shows a short message on the phone's screen.",
     whatItIs:
-      "Encodes plain text that's displayed directly on the scanning device - no link, no app, just the message.",
-    fields: ["Message body"],
-    steps: [
-      'Choose "Plain Text."',
-      "Type the message.",
-      "Customize appearance if you want.",
-      "Download.",
-    ],
+      "Holds plain text. The phone simply displays it. There's no link to follow and nothing to install.",
+    fields: ["The message"],
+    steps: ["Pick Text as the type.", "Type your message.", "Style it if you want, then download."],
     bestPractices: [
-      "Keep it short - longer text increases QR density, which lowers scan reliability at small print sizes.",
-      "Good for instructions, short notices, or a reference number.",
+      "Keep it short. More text means a denser pattern, which needs a bigger print to scan reliably.",
+      "Works well for reference numbers, short instructions, or a note on a product.",
     ],
     troubleshooting: [
       {
-        question: "The scanner shows garbled or incomplete text",
+        question: "The text comes out cut off or garbled",
         answer:
-          "A long message can push the code to a higher module count than your print size can resolve. Shorten the text or print the code larger.",
+          "The message is probably too long for the size it was printed at. Shorten it or print the code larger.",
       },
     ],
   },
   wifi: {
     type: "wifi",
-    tagline: "Let guests join your network instantly.",
+    tagline: "Lets guests join your Wi-Fi without typing the password.",
     whatItIs:
-      "Encodes a network name, password, and security type. Scanning shows a native \"Join network\" prompt - no typing required.",
-    fields: ["Network name (SSID)", "Password", "Security type (WPA/WPA2, WEP, or Open)", "Hidden network"],
+      "Holds your network name, password and security type. Phones show a \"Join network\" prompt when they scan it.",
+    fields: ["Network name (SSID)", "Password", "Security type (WPA/WPA2, WEP or open)", "Whether the network is hidden"],
     steps: [
-      'Choose "Wi-Fi."',
-      "Enter the SSID and password exactly as configured on the router - it's case-sensitive.",
-      "Select the correct security type.",
-      "Download and display the code near the network's coverage area.",
+      "Pick Wi-Fi as the type.",
+      "Enter the network name exactly as your router shows it. Capitals and spaces matter, including a space at the end if the name has one.",
+      "Enter the password and choose the security type.",
+      "Download and put it where guests will see it.",
     ],
     bestPractices: [
-      "Put this on a guest network, not your main one - the QR code is exactly as sensitive as the password itself.",
-      "Changing the password means the code must be regenerated and reprinted, since the password is stored inside the code itself.",
-      "Double check the security type; a mismatch causes an instant \"cannot connect.\"",
+      "Copy the network name from your router's settings page instead of typing it. Some routers add a trailing space that's easy to miss.",
+      "Use a guest network if you have one. Anyone who can see the code can read the password inside it.",
+      "If you change the password, you'll need a new code.",
     ],
     troubleshooting: [
       {
-        question: "The join prompt appears but never connects",
-        answer: "Usually a wrong password or wrong security type - verify both directly on the router.",
+        question: "The prompt appears but the phone won't connect",
+        answer:
+          "Something in the code doesn't match the router: the network name, the password or the security type. Check the name character by character. If your phone can make its own Wi-Fi QR code (Android: Settings, Wi-Fi, Share), scan that with a QR reader app and compare the text with ours.",
       },
       {
-        question: "No prompt appears when scanning",
+        question: "Nothing happens when I scan it",
         answer:
-          "Most modern iOS (11+) and Android (10+) versions handle Wi-Fi QR codes natively through the camera. Older OS versions may need a third-party scanner app.",
+          "iPhones since iOS 11 and most Android phones since Android 10 handle Wi-Fi codes in the camera app. Older phones may need a separate scanner app.",
       },
     ],
   },
   vcard: {
     type: "vcard",
-    tagline: "Share a digital business card.",
+    tagline: "Saves your contact details to someone's phone.",
     whatItIs:
-      "Encodes a contact card. Scanning offers to save the contact directly to the phone's address book - no manual entry.",
-    fields: ["Name", "Title", "Company", "Phone", "Email", "Address", "Website", "Social links", "Note"],
+      "Holds a contact card (vCard). When scanned, the phone offers to add you to its contacts.",
+    fields: ["First and last name", "Organization", "Phone", "Email", "Website"],
     steps: [
-      'Choose "Contact (vCard)."',
-      "Fill in the fields that apply - only name is required.",
-      "Add a logo or customize the design if you want.",
-      "Download and place it on a physical card, email signature, or badge.",
+      "Pick Contact as the type.",
+      "Fill in the fields you want to share. A name is enough to start.",
+      "Download and add it to a business card, badge or email signature.",
     ],
     bestPractices: [
-      "Fewer, accurate fields beat a fully padded card - every extra field adds density without adding value if it's rarely used.",
-      "Keep a minimum print size of about 1 inch (2.5 cm) so the higher data density still scans reliably.",
-      "Maintain strong contrast between the code and its background.",
+      "Only add what people actually need. Every field makes the pattern denser.",
+      "Print it at least 2 cm (about 0.8 in) wide. Contact codes hold more data than a link.",
     ],
     troubleshooting: [
       {
-        question: "It scans but doesn't offer to save a contact",
+        question: "It shows text instead of offering to save the contact",
         answer:
-          "Some third-party scanner apps treat vCard data as plain text instead of a contact card. Recommend the phone's native camera app instead.",
-      },
-      {
-        question: "Some fields are missing after import",
-        answer:
-          "A few contact apps drop uncommon vCard fields. Stick to standard fields - name, company, phone, email, website - for maximum compatibility.",
+          "Some third-party scanner apps don't recognize contact cards. The phone's built-in camera app does.",
       },
     ],
   },
   email: {
     type: "email",
-    tagline: "Open a pre-filled email draft.",
+    tagline: "Opens a ready-to-send email.",
     whatItIs:
-      "Encodes an email draft. Scanning opens the phone's mail app with the recipient, subject, and body already filled in.",
-    fields: ["Recipient address", "Subject (optional)", "Body (optional)"],
-    steps: [
-      'Choose "Email."',
-      "Enter the recipient address, and add a subject or body to save the scanner from typing.",
-      "Download.",
-    ],
+      "Holds an email address, plus an optional subject and message. Scanning opens the phone's mail app with everything filled in.",
+    fields: ["Recipient address", "Subject (optional)", "Message (optional)"],
+    steps: ["Pick Email as the type.", "Enter the address, and a subject or message if you want.", "Download."],
     bestPractices: [
-      "A pre-filled subject line makes replies easier to route (e.g. \"RSVP\" or \"Support Request\").",
-      "Don't rely on this for anything urgent - it opens a draft, it doesn't send automatically.",
+      "A fixed subject line like \"RSVP\" or \"Order question\" makes replies easier to sort.",
+      "The email isn't sent automatically. The person still has to press send.",
     ],
     troubleshooting: [
       {
-        question: "It opens the wrong mail app, or none at all",
-        answer: "The phone has no default mail app configured - that's a device setting, not a code problem.",
+        question: "No mail app opens",
+        answer: "The phone doesn't have a default mail app set up. That's a phone setting, not a problem with the code.",
       },
     ],
   },
   phone: {
     type: "phone",
-    tagline: "Start a phone call with one scan.",
-    whatItIs: "Encodes a phone number. Scanning offers to start a call immediately.",
-    fields: ["Phone number (with country code)"],
-    steps: ['Choose "Phone."', "Enter the number in international format, e.g. +1...", "Download."],
+    tagline: "Calls a number when scanned.",
+    whatItIs: "Holds a phone number. The phone offers to call it.",
+    fields: ["Phone number, with country code"],
+    steps: ["Pick Phone as the type.", "Enter the number starting with + and the country code, for example +44.", "Download."],
     bestPractices: [
-      "Always include the country code - a code scanned by someone on a different carrier region can otherwise dial incorrectly.",
+      "Always include the country code, so the number works for visitors and people on other networks.",
+      "Spaces and dashes are fine. They're removed automatically.",
     ],
     troubleshooting: [
       {
-        question: "The number dials but is unreachable",
-        answer: "Usually a formatting issue - recheck the country code and remove spaces or dashes.",
+        question: "The call doesn't go through",
+        answer: "Check the country code. Without it, the number is dialed as a local call.",
       },
     ],
   },
   sms: {
     type: "sms",
-    tagline: "Open a pre-filled text message.",
-    whatItIs:
-      "Encodes a text message draft. Scanning opens the messaging app with the recipient and body ready to send.",
-    fields: ["Phone number", "Message body (optional)"],
-    steps: ['Choose "SMS."', "Enter the destination number and, optionally, a pre-filled message.", "Download."],
+    tagline: "Opens a text message, ready to send.",
+    whatItIs: "Holds a phone number and an optional message. Scanning opens the messaging app with both filled in.",
+    fields: ["Phone number", "Message (optional)"],
+    steps: ["Pick SMS as the type.", "Enter the number, and a message if you want.", "Download."],
     bestPractices: [
-      "Good for a fixed keyword flow (\"Text JOIN to subscribe\") where the body should stay consistent.",
-      "The recipient still has to tap send - it isn't sent automatically on scan.",
+      "Handy for keyword sign-ups like \"Text JOIN to subscribe\".",
+      "Nothing is sent until the person presses send.",
     ],
     troubleshooting: [
       {
-        question: "The messaging app opens with no pre-filled text",
-        answer:
-          "Some Android messaging apps ignore the body parameter in SMS links. That's an OS/app limitation, not something fixable from the code.",
+        question: "The message box opens empty",
+        answer: "A few Android messaging apps ignore the pre-filled message. The number still comes through.",
       },
     ],
   },
   whatsapp: {
     type: "whatsapp",
-    tagline: "Start a WhatsApp chat instantly.",
+    tagline: "Opens a WhatsApp chat with you.",
     whatItIs:
-      "Encodes a WhatsApp deep link. Scanning opens a chat with a specific number, optionally with a pre-filled message.",
-    fields: ["Phone number (international format)", "Message (optional)"],
-    steps: ['Choose "WhatsApp."', "Enter the number and an optional message.", "Download."],
+      "Holds a WhatsApp link (wa.me) with your number and an optional first message. Scanning opens a chat with you.",
+    fields: ["WhatsApp number, with country code", "First message (optional)"],
+    steps: ["Pick WhatsApp as the type.", "Enter your number with the country code.", "Add a starter message if you want, then download."],
     bestPractices: [
-      "Requires WhatsApp installed on the scanning device - mention this near the code if your audience may not have it.",
-      "Use international format with no leading + or 0 after the country code, matching WhatsApp's link requirements exactly.",
+      "Type the number however you like. The +, spaces and dashes are stripped for you, as WhatsApp requires.",
+      "Leave out the 0 that some countries put in front of local numbers. For example, +44 7700 900123, not +44 07700 900123.",
     ],
     troubleshooting: [
       {
-        question: "\"Phone number shared via url is invalid\"",
-        answer: "The number format is wrong - remove the +, spaces, and any leading 0 after the country code.",
+        question: "WhatsApp says the phone number is invalid",
+        answer: "Usually there's an extra 0 after the country code, or the country code is missing.",
       },
       {
-        question: "Nothing happens when scanning",
-        answer: "WhatsApp isn't installed on the device - the link has no fallback.",
+        question: "It opens a web page instead of the app",
+        answer: "WhatsApp isn't installed on that phone. The page offers to download it.",
       },
     ],
   },
   location: {
     type: "location",
-    tagline: "Point to a place on the map.",
+    tagline: "Opens a spot on the map.",
     whatItIs:
-      "Encodes GPS coordinates or an address. Scanning opens the phone's default maps app with the location ready to navigate to.",
-    fields: ["Latitude/longitude or address", "Place label (optional)"],
+      "Holds a pair of map coordinates (a geo: link). Supported phones open their maps app at that point.",
+    fields: ["Latitude", "Longitude"],
     steps: [
-      'Choose "Location."',
-      "Enter coordinates or an address.",
-      "Download and place it near the physical location - venue signage, event flyers, delivery instructions.",
+      "Find the place in Google Maps, right-click (or long-press) it, and copy the coordinates.",
+      "Pick Location as the type and paste the two numbers.",
+      "Download.",
     ],
     bestPractices: [
-      "Coordinates are more reliable across map apps than a free-text address, which can be ambiguous or mis-geocoded.",
-      "Good for venues, event check-ins, or delivery drop points.",
+      "Coordinates are exact. They work even where an address is vague, like a park entrance or a loading dock.",
+      "Support varies by phone. If many of your visitors use iPhones, a Website code with a Google Maps link is the safer choice.",
     ],
     troubleshooting: [
       {
-        question: "Maps opens to the wrong place",
+        question: "Scanning shows the numbers but doesn't open a map",
         answer:
-          "The address was ambiguous and matched a similarly named location elsewhere. Switch to explicit coordinates.",
+          "That phone's camera doesn't handle geo: links. Use a Website code with a maps link instead.",
       },
     ],
   },

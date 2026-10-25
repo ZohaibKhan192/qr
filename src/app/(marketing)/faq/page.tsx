@@ -5,7 +5,7 @@ import { AdSlot } from "@/components/ads/ad-slot";
 
 export const metadata: Metadata = {
   title: "FAQ",
-  description: "Answers about free QR codes, supported types, printing, scanning, and privacy.",
+  description: "Answers about free QR codes, printing, scanning and privacy.",
 };
 
 export default function FaqPage() {
@@ -14,11 +14,13 @@ export default function FaqPage() {
       <PageHeader
         crumbs={[{ href: "/", label: "Home" }, { label: "FAQ" }]}
         title="Frequently asked questions"
-        description="Filter by topic, or browse everything below."
+        description="Everything about making, printing and scanning your QR codes."
       />
-      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-        <FaqBrowser />
-        <AdSlot placement="content" className="mt-12" />
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+        <div className="max-w-3xl">
+          <FaqBrowser />
+        </div>
+        <AdSlot placement="content" className="mt-14" />
       </div>
     </>
   );

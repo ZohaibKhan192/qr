@@ -1,5 +1,6 @@
 "use client";
 
+import { Link2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -41,16 +42,27 @@ export function QRCodeForm({ type, state, onChange }: QRCodeFormProps) {
   return (
     <div className="space-y-4">
       {type === "url" && (
-        <Field id="qr-url" label="Website URL">
-          <Input
-            id="qr-url"
-            type="url"
-            inputMode="url"
-            placeholder="https://example.com"
-            value={state.url}
-            onChange={(event) => onChange({ ...state, url: event.target.value })}
-          />
-        </Field>
+        <div>
+          <Label htmlFor="qr-url" className="sr-only">
+            Website URL
+          </Label>
+          <div className="relative">
+            <Link2
+              className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-faint"
+              aria-hidden="true"
+            />
+            <Input
+              id="qr-url"
+              type="url"
+              inputMode="url"
+              autoComplete="url"
+              placeholder="Paste a link, e.g. yoursite.com/menu"
+              value={state.url}
+              onChange={(event) => onChange({ ...state, url: event.target.value })}
+              className="h-14 rounded-lg border-2 pl-12 text-lg md:text-lg"
+            />
+          </div>
+        </div>
       )}
 
       {type === "text" && (

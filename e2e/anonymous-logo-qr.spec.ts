@@ -10,7 +10,7 @@ test.describe("Logo QR generation", () => {
     await page.getByLabel("Website URL").fill("https://example.com");
     await expect(page.getByRole("img", { name: "Generated QR code" }).locator("canvas")).toBeVisible();
 
-    await page.getByRole("tab", { name: "Logo" }).click();
+    await page.getByRole("button", { name: "Customize design" }).click();
     await page.locator("#qr-logo-upload").setInputFiles(VALID_LOGO);
 
     // Once a logo is accepted, the panel switches to size/background controls
@@ -27,7 +27,7 @@ test.describe("Logo QR generation", () => {
   test("rejects a file that isn't really an image, even with a .png name", async ({ page }) => {
     await page.goto("/create?type=url");
     await page.getByLabel("Website URL").fill("https://example.com");
-    await page.getByRole("tab", { name: "Logo" }).click();
+    await page.getByRole("button", { name: "Customize design" }).click();
 
     await page.locator("#qr-logo-upload").setInputFiles(INVALID_LOGO);
 
@@ -39,13 +39,13 @@ test.describe("Logo QR generation", () => {
   test("removing a logo drops the size/background controls", async ({ page }) => {
     await page.goto("/create?type=url");
     await page.getByLabel("Website URL").fill("https://example.com");
-    await page.getByRole("tab", { name: "Logo" }).click();
+    await page.getByRole("button", { name: "Customize design" }).click();
     await page.locator("#qr-logo-upload").setInputFiles(VALID_LOGO);
     await expect(page.getByLabel("Logo size")).toBeVisible();
 
     await page.getByRole("button", { name: /remove/i }).click();
 
     await expect(page.getByLabel("Logo size")).toHaveCount(0);
-    await expect(page.getByText("Upload logo")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Upload logo" })).toBeVisible();
   });
 });

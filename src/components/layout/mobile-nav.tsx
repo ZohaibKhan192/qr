@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, QrCode } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -21,9 +21,7 @@ export function MobileNav() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
-        render={
-          <Button variant="ghost" size="icon" aria-label="Open menu" className="md:hidden" />
-        }
+        render={<Button variant="ghost" size="icon" aria-label="Open menu" className="md:hidden" />}
       >
         <Menu className="size-5" aria-hidden="true" />
       </SheetTrigger>
@@ -33,24 +31,18 @@ export function MobileNav() {
             <SiteLogo />
           </SheetTitle>
         </SheetHeader>
-        <nav className="flex flex-col gap-1 px-4" aria-label="Mobile">
+        <nav className="flex flex-col px-4" aria-label="Mobile">
           {PRIMARY_NAV.map((item) => (
             <NavLink
               key={item.href}
               href={item.href}
-              className="rounded-xl px-3 py-2.5 text-base"
+              className="border-b border-border/60 py-3.5 text-base"
               onClick={() => setOpen(false)}
             >
               {item.label}
             </NavLink>
           ))}
-          <Button
-            variant="brand"
-            size="lg"
-            className="mt-4"
-            render={<Link href="/create" onClick={() => setOpen(false)} />}
-          >
-            <QrCode aria-hidden="true" />
+          <Button size="lg" className="mt-5" render={<Link href="/create" onClick={() => setOpen(false)} />}>
             Create QR code
           </Button>
         </nav>

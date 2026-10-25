@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test.describe("QR generation", () => {
   test("home page generator: URL QR -> preview -> download", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1, name: /free qr codes/i })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /free qr code generator/i })).toBeVisible();
 
     // Website is the default type, so the URL field is ready immediately.
     await expect(page.getByRole("radio", { name: "Website" })).toBeChecked();
@@ -39,6 +39,29 @@ test.describe("QR generation", () => {
     await expect(page.getByRole("img", { name: "Generated QR code" }).locator("canvas")).toHaveCount(0);
   });
 
+  test("adds a frame with custom text and downloads it as SVG", async ({ page }) => {
+    await page.goto("/create?type=url");
+    await page.getByLabel("Website URL").fill("https://example.com");
+    await page.getByRole("button", { name: "Customize design" }).click();
+    await page.getByRole("radio", { name: "Label below" }).check({ force: true });
+    await page.getByLabel("Frame text").fill("SCAN FOR MENU");
+
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: "SVG", exact: true }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/\.svg$/);
+    const svg = await (await download.createReadStream()).toArray();
+    expect(Buffer.concat(svg).toString()).toContain("SCAN FOR MENU");
+  });
+
+  test("applies a template with one click", async ({ page }) => {
+    await page.goto("/create?type=url");
+    await page.getByLabel("Website URL").fill("https://example.com");
+    const template = page.getByRole("button", { name: "Template: Scan me" });
+    await template.click();
+    await expect(template).toHaveAttribute("aria-pressed", "true");
+  });
+
   test("supports Wi-Fi, vCard, and location QR content end to end", async ({ page }) => {
     await page.goto("/create?type=wifi");
     await page.getByLabel("Network name (SSID)").fill("Test Network");
@@ -59,6 +82,7 @@ test.describe("QR generation", () => {
   test("warns when the chosen colors are too low-contrast to scan", async ({ page }) => {
     await page.goto("/create?type=url");
     await page.getByLabel("Website URL").fill("https://example.com");
+    await page.getByRole("button", { name: "Customize design" }).click();
     await page.locator("#qr-fg-color").fill("#eeeeee");
     await expect(page.getByRole("status")).toContainText(/won't scan/i);
   });

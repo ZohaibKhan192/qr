@@ -16,7 +16,7 @@ export function NavLink({
   onClick?: () => void;
 }) {
   const pathname = usePathname();
-  const isActive = pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <Link
@@ -24,8 +24,8 @@ export function NavLink({
       onClick={onClick}
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
-        isActive && "bg-accent text-foreground",
+        "text-[15px] font-medium text-body transition-colors hover:text-link",
+        isActive && "text-link",
         className,
       )}
     >

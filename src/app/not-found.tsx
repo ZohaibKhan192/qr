@@ -1,23 +1,22 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { MarketingHeader } from "@/components/layout/marketing-header";
 import { MarketingFooter } from "@/components/layout/marketing-footer";
-import { QrArt } from "@/components/marketing/qr-art";
 
 export default function NotFound() {
   return (
     <div className="flex min-h-svh flex-col">
       <MarketingHeader />
-      <main className="mx-auto flex max-w-xl flex-1 flex-col items-center justify-center px-4 py-20 text-center">
-        <div className="relative">
-          <QrArt seed={404} className="size-36 text-foreground/15" />
-          <span className="absolute inset-0 grid place-items-center font-heading text-5xl font-extrabold">404</span>
-        </div>
-        <h1 className="mt-8 text-3xl font-extrabold">This code leads nowhere.</h1>
-        <p className="mt-2 text-muted-foreground">The page you&apos;re looking for doesn&apos;t exist.</p>
-        <Button variant="brand" size="lg" className="mt-7" render={<Link href="/" />}>
-          Back to the generator
-        </Button>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-20 text-center sm:px-6">
+        <p className="font-mono text-sm text-muted-foreground">404</p>
+        <h1 className="mt-2 text-3xl font-bold text-foreground">Page not found</h1>
+        <p className="mt-3 text-muted-foreground">
+          That page doesn&apos;t exist. If you followed a link here, it may be out of date.
+        </p>
+        <p className="mt-6">
+          <Link href="/" className="font-medium text-link hover:underline">
+            Go to the QR code generator
+          </Link>
+        </p>
       </main>
       <MarketingFooter />
     </div>

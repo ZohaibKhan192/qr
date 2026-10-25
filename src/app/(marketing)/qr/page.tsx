@@ -7,39 +7,39 @@ import { PageHeader } from "@/components/marketing/page-header";
 import { AdSlot } from "@/components/ads/ad-slot";
 
 export const metadata: Metadata = {
-  title: "QR Code Types & Guides",
-  description: "How each QR code type works, what it's for, and how to avoid a code that won't scan.",
+  title: "QR Code Types",
+  description: "What each kind of QR code does, what it needs, and how to make sure it scans.",
 };
 
 export default function QrGuidesIndexPage() {
   return (
     <>
       <PageHeader
-        crumbs={[{ href: "/", label: "Home" }, { label: "QR types" }]}
-        title="QR code types & guides"
-        description="What each QR code type is for, the details it needs, and how to keep it scannable."
+        crumbs={[{ href: "/", label: "Home" }, { label: "QR code types" }]}
+        title="QR code types"
+        description="What each kind of QR code does when it's scanned, with tips for getting it right."
       />
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {QR_TYPES.map((qrType) => (
             <Link
               key={qrType.value}
               href={`/qr/${qrType.value}`}
-              className="group flex flex-col rounded-3xl border border-border/80 bg-card p-6 shadow-soft transition-all hover:-translate-y-1 hover:border-brand-accent/50"
+              className="group flex flex-col rounded-xl border border-border p-6 transition-colors hover:border-primary/50 hover:bg-subtle"
             >
-              <span className="grid size-12 place-items-center rounded-2xl bg-accent text-brand-accent transition-colors group-hover:bg-brand-accent group-hover:text-brand-accent-foreground">
+              <span className="grid size-11 place-items-center rounded-lg bg-accent text-link">
                 <qrType.icon className="size-5" aria-hidden="true" />
               </span>
-              <h2 className="mt-5 text-lg font-bold">{qrType.label}</h2>
-              <p className="mt-1 flex-1 text-sm text-muted-foreground">{QR_GUIDES[qrType.value].tagline}</p>
-              <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-accent">
-                Read guide
-                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              <h2 className="mt-4 text-lg font-semibold text-foreground">{qrType.label} QR code</h2>
+              <p className="mt-1 flex-1 text-soft">{QR_GUIDES[qrType.value].tagline}</p>
+              <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-link">
+                Read the guide
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </span>
             </Link>
           ))}
         </div>
-        <AdSlot placement="content" className="mx-auto mt-14 max-w-4xl" />
+        <AdSlot placement="content" className="mt-14" />
       </div>
     </>
   );

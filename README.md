@@ -7,11 +7,11 @@ A free, ad-supported QR code generator. It's a **fully static** Next.js site: QR
 ## What it does
 
 - 9 QR types: Website URL, plain text, Wi-Fi, contact (vCard), email, phone, SMS, WhatsApp, location
-- Styling: color palettes, custom code/background/corner-eye colors, dot pattern, eye frame and center shapes, margin, error correction
-- Logo upload (validated and kept on the device, never uploaded), with error correction raised automatically while a logo is present
+- Styling: one-click templates; 12 body shapes, 9 eye frames and 9 eye balls; single color or linear/radial gradient; custom eye colors; transparent background; "Scan me" frames with custom text; margin and error correction
+- Logo: upload your own (validated, never leaves the device) or pick a built-in icon. Error correction is raised automatically while a logo is present
 - Scan-safety: live contrast check that warns about low-contrast or inverted color choices
-- Export: PNG at 512/1024/2048 px, vector SVG, or copy to clipboard. Every export is re-rendered at the chosen size, so it isn't an upscaled preview.
-- Light and dark mode (follows the system setting, with a toggle in the header)
+- Export: PNG from 256 to 4096 px, vector SVG, or copy to clipboard. Every export is re-rendered at the chosen size, so it isn't an upscaled preview.
+- Light and dark theme (follows the system setting, with a toggle in the header)
 - Content: per-type guides (`/qr/[type]`), FAQ, privacy policy, and terms
 - Google AdSense placements (see below)
 
@@ -39,7 +39,7 @@ npm run dev                  # http://localhost:3000
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` (run `build` or `dev` once first so Next generates its route types) |
 | `npm test` | Vitest unit tests (payload builders, logo safety/validation, contrast, type selector) |
-| `npm run test:e2e` | Playwright against a dev server on :3100, desktop and Pixel 7 |
+| `npm run test:e2e` | Playwright on desktop and Pixel 7. Starts its own dev server on :3100, or set `E2E_BASE_URL=http://localhost:3000` to test a server you already have running |
 
 ## Deploying for free
 
@@ -100,23 +100,34 @@ src/
   components/
     ads/                  AdSlot
     layout/               header, footer, mobile nav, logo, theme toggle
-    marketing/            homepage sections, page header, legal page shell, decorative QR art
+    marketing/            page header, FAQ list/browser, legal page shell
     qr/                   the generator: creator, type selector, content form, design panel, preview
     ui/                   shadcn/Base UI primitives
   content/                guide and FAQ copy as typed data
-  lib/qr/                 payload builders, customization defaults/presets, logo safety, contrast
-  hooks/use-qr-code.ts    qr-code-styling lifecycle and high-res export
+  lib/qr/                 payload builders, scene + shapes + renderer, frames, presets, logo safety, contrast
+  hooks/use-qr-code.ts    keeps the preview in sync and runs downloads
 ```
 
-## Design system
+## Design
 
-"Ink & Mint" tokens are defined in `src/app/globals.css`:
+Modeled on the conventions of the established QR generators (Hovercode, QRFY, Uniqode), so the site feels familiar and trustworthy to people who have used one before:
 
-| Token | Role |
-|---|---|
-| `--ink` | Deep blue-green, used for the hero and page-header bands and the footer (dark in both themes) |
-| `--brand-accent` | Mint green, the primary action color |
-| `--brand-highlight` | Electric lime, used sparingly for highlights on ink |
-| `--background` / `--card` | Mint-tinted white, or deep ink in dark mode |
+- White page, slate text, one blue (`#2563eb`) for actions, light slate panels, 8px corners. Tokens live in `src/app/globals.css`. The system font stack is used, so no web fonts are loaded.
+- Dark theme follows the system setting, with a toggle in the header. It uses GitHub's Primer dark palette (page `#0d1117`, panels `#151b23`, borders `#3d444d`, buttons `#1f6feb`, links `#4493f8`). Use theme tokens (`text-foreground`, `text-body`, `text-soft`, `text-muted-foreground`, `text-link`, `bg-card`, `bg-subtle`, `border-border`) rather than fixed colors like `text-slate-700`. The only fixed-white surface is `bg-plate`, used behind QR codes so they scan in either theme.
+- Centered headline with the generator directly below it, in one framed card. The card has content and design on the left, and a gray panel on the right with the preview, a "Static QR code" summary and the download buttons.
+- A trust line under the card (no sign-up, no watermark, codes don't expire), then bordered section cards, the type grid, the FAQ and a link-heavy footer.
 
-Fonts: Bricolage Grotesque for headings, Figtree for body text. Utilities: `bg-dots` (QR-module dot grid), `shadow-soft`, `animate-float` (respects `prefers-reduced-motion`).
+## Rendering, styles, templates and frames
+
+The code is drawn by our own renderer, so every style is our own design and the preview, PNG and SVG always match:
+
+- `src/lib/qr/scene.ts` encodes the payload with `qrcode-generator` (as UTF-8), then builds a "scene": filled paths for the body, eye frames and eye balls, the fills (solid, linear or radial gradient), and the logo.
+- `src/lib/qr/shapes.ts` holds the geometry: 12 body shapes, 9 eye-frame shapes and 9 eye-ball shapes. The same functions draw the style-picker icons, so the icons show exactly what you'll get.
+- `src/lib/qr/render.ts` draws a scene to canvas (preview and PNG, via `Path2D`) or serializes it to SVG, with logos embedded as data URLs.
+- `src/lib/qr/frames.ts` adds the optional "Scan me" frame (label below, label above, outline or tag), with one geometry drawn by both the canvas and SVG renderers.
+
+**Scannability and design rules (don't remove):** only the three corner eyes get special styling. Everything else, including the small alignment pattern near the bottom right, uses the body shape so the code reads as one design (an earlier version drew a fourth "mini eye" there, which looked wrong). The quiet zone is measured in modules (default 3). Every style was checked with two decoders (jsQR and ZXing), at short and long payloads, both from the preview and from full-size downloads. Diamond and vertical-bar eye balls were dropped because they broke the finder-pattern check scanners rely on. Check any new shape the same way before adding it.
+
+- Download sizes (256 to 4096 px) refer to the whole image width, frame included.
+- Templates (`QR_TEMPLATES` in `src/lib/qr/customization.ts`) are one-click presets of colors, shapes and frame. The logo is never changed by a template.
+- Built-in logo icons are generic Lucide icons turned into round, colored images in the browser. Brand logos (Facebook, WhatsApp and so on) are deliberately not included: they're other companies' trademarks.
